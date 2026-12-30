@@ -13,16 +13,18 @@ jobs:
       url: ${{ steps.sayt.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Windows faylini birlashtirish va tekshirish
+      - name: Fayllarni birlashtirish va tekshirish
         run: |
           cat windows.zip.* > ZYVERA-Windows.zip
-          echo "ad72ca278a70d5445abe63cd1f8bea1d512d0b91dc41ab109cd41d389f6e65f4  ZYVERA-Windows.zip" | sha256sum -c
+          sha256sum -c sha256.txt
           unzip -tq ZYVERA-Windows.zip
           unzip -q sayt.zip -d sayt
       - name: Yuklab olish sahifasi
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v1.0.0 ZYVERA-Windows.zip --title "ZYVERA 1.0" --notes "Windows 10 va 11 uchun, 64 bit. ZIP faylni chiqarib, ZYVERA.exe ni oching."
+        run: |
+          V=$(cat versiya.txt)
+          gh release create "v$V.0" ZYVERA-Windows.zip ZYVERA.apk --title "ZYVERA $V" --notes "Windows 10 va 11 (64 bit): ZIP faylni chiqarib, ZYVERA.exe ni oching. Android 10 va undan yangi: ZYVERA.apk."
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sayt
