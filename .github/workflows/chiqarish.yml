@@ -1,0 +1,30 @@
+name: Saytni va yuklab olish faylini chiqarish
+on: workflow_dispatch
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: chiqarish
+jobs:
+  chiqarish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.sayt.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows faylini birlashtirish va tekshirish
+        run: |
+          cat windows.zip.* > ZYVERA-Windows.zip
+          echo "ad72ca278a70d5445abe63cd1f8bea1d512d0b91dc41ab109cd41d389f6e65f4  ZYVERA-Windows.zip" | sha256sum -c
+          unzip -tq ZYVERA-Windows.zip
+          unzip -q sayt.zip -d sayt
+      - name: Yuklab olish sahifasi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.0.0 ZYVERA-Windows.zip --title "ZYVERA 1.0" --notes "Windows 10 va 11 uchun, 64 bit. ZIP faylni chiqarib, ZYVERA.exe ni oching."
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sayt
+      - id: sayt
+        uses: actions/deploy-pages@v4
