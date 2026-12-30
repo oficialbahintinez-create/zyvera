@@ -7,7 +7,7 @@ permissions:
 concurrency: chiqarish
 jobs:
   chiqarish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     environment:
       name: github-pages
       url: ${{ steps.sayt.outputs.page_url }}
