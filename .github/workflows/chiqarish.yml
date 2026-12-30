@@ -1,5 +1,12 @@
 name: Saytni va yuklab olish faylini chiqarish
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      server:
+        description: Qaysi serverda
+        type: choice
+        default: windows-latest
+        options: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-latest]
 permissions:
   contents: write
   pages: write
@@ -7,16 +14,21 @@ permissions:
 concurrency: chiqarish
 jobs:
   chiqarish:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ inputs.server }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     environment:
       name: github-pages
       url: ${{ steps.sayt.outputs.page_url }}
     steps:
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - name: Fayllarni birlashtirish va tekshirish
         run: |
           cat windows.zip.* > ZYVERA-Windows.zip
-          sha256sum -c sha256.txt
+          if command -v sha256sum; then sha256sum -c sha256.txt; else shasum -a 256 -c sha256.txt; fi
           unzip -tq ZYVERA-Windows.zip
           unzip -q sayt.zip -d sayt
       - name: Yuklab olish sahifasi
