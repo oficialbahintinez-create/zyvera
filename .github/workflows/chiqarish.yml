@@ -5,8 +5,8 @@ on:
       server:
         description: Qaysi serverda
         type: choice
-        default: windows-latest
-        options: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        default: ubuntu-latest
+        options: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
 permissions:
   contents: write
   pages: write
@@ -27,16 +27,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fayllarni birlashtirish va tekshirish
         run: |
-          cat windows.zip.* > ZYVERA-Windows.zip
+          cat windows.zip.* > RYZA-Windows.zip
           if command -v sha256sum; then sha256sum -c sha256.txt; else shasum -a 256 -c sha256.txt; fi
-          unzip -tq ZYVERA-Windows.zip
+          unzip -tq RYZA-Windows.zip
           unzip -q sayt.zip -d sayt
       - name: Yuklab olish sahifasi
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(cat versiya.txt)
-          gh release create "v$V.0" ZYVERA-Windows.zip ZYVERA.apk --title "ZYVERA $V" --notes "Windows 10 va 11 (64 bit): ZIP faylni chiqarib, ZYVERA.exe ni oching. Android 10 va undan yangi: ZYVERA.apk."
+          gh release create "v$V.0" RYZA-Windows.zip RYZA.apk --title "RYZA $V" --notes "Windows 10 va 11 (64 bit): ZIP faylni chiqarib, RYZA.exe ni oching. Android 10 va undan yangi: RYZA.apk."
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sayt
